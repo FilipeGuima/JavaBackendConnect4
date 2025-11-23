@@ -1,1 +1,1 @@
-rootProject.name = "banditgames"
+rootProject.name = "backend"
