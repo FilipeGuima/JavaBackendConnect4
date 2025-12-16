@@ -1,0 +1,35 @@
+### 1. Login and Get Token
+POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=platform-backend&client_secret=6Gl4mFJG58DpazYFhP3e9fK7n1A9udrE&username=test@test&password=test
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+    client.log("Token acquired: " + response.body.access_token);
+%}
+
+### Find my current lobby
+GET http://localhost:8080/api/lobby/by-player
+Authorization: Bearer {{access_token}}
+
+### 1. Create Lobby
+POST http://localhost:8080/api/lobby/create
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{}
+
+> {% client.global.set("lobbyId", response.body.id); %}
+
+### 2. Choose Game (Replace with actual Connect4 Game UUID)
+POST http://localhost:8080/api/lobby/544f370c-0ae3-46ba-bfca-bc39fb8b697c/choose-game?gameId=f2b3aaf4-6db0-4a94-9d82-123456789abc
+Authorization: Bearer {{access_token}}
+
+### 3. Choose ML AI
+POST http://localhost:8080/api/lobby/544f370c-0ae3-46ba-bfca-bc39fb8b697c/choose-ai?difficulty=ML
+Authorization: Bearer {{access_token}}
+
+### 4. Start Game
+POST http://localhost:8080/api/lobby/544f370c-0ae3-46ba-bfca-bc39fb8b697c/start-game
+Authorization: Bearer {{access_token}}

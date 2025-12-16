@@ -13,7 +13,7 @@ public class MLRecommenderMoveAdaptor implements MLRecommendedMoveService {
 
     @Override
     public RecommendedMove getRecommendedMove(GetRecommendedMoveCommand getRecommendedMoveCommand) {
-        String recommenderSystem = "http://localhost:8081/recommenderSystem";
+        String recommenderSystem = "http://localhost:8003/recommenderSystem";
         String url = recommenderSystem + "/recommend";
 
 
