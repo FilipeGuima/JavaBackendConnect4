@@ -21,3 +21,5 @@ games/
 logs/
 
 *.env
+
+package-lock.json

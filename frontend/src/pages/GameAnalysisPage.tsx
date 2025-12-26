@@ -60,12 +60,10 @@ export function GameAnalysisPage() {
         }
     };
 
-    // Initial fetch
     useEffect(() => {
         fetchGames();
     }, []);
 
-    // Auto-refresh every 10 seconds
     useEffect(() => {
         const interval = setInterval(() => {
             fetchGames();
@@ -85,7 +83,6 @@ export function GameAnalysisPage() {
                 { responseType: 'blob' }
             );
 
-            // Create a download link
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -113,7 +110,17 @@ export function GameAnalysisPage() {
     const getResultColor = (result: string | null) => {
         if (!result) return "default";
         if (result === "DRAW") return "warning";
+        if (result === "A") return "error";
+        if (result === "B") return "info";
         return "success";
+    };
+
+    const formatResult = (result: string | null) => {
+        if (!result) return "In Progress";
+        if (result === "A") return "Player 1 Wins";
+        if (result === "B") return "Player 2 Wins";
+        if (result === "DRAW") return "Draw";
+        return result;
     };
 
     const getPlayerTypeColor = (type: string) => {
@@ -132,15 +139,15 @@ export function GameAnalysisPage() {
     }
 
     return (
-        <Box sx={{ p: 3 }}>
-            {/* Header */}
+        <Box sx={{ p: 3, pt: '80px' }}>
+            {}
             <Stack direction="row" alignItems="center" justifyContent="space-between" mb={3}>
                 <Stack direction="row" alignItems="center" spacing={2}>
                     <AnalyticsIcon sx={{ fontSize: 40, color: "primary.main" }} />
                     <Box>
                         <Typography variant="h4">Game Analysis</Typography>
                         <Typography variant="body2" color="text.secondary">
-                            View and analyze completed games with AI shadow recommendations
+                            View and analyze completed games with ML recommendations
                         </Typography>
                     </Box>
                 </Stack>
@@ -160,7 +167,7 @@ export function GameAnalysisPage() {
                 </Alert>
             )}
 
-            {/* Search */}
+            {}
             <Paper sx={{ p: 2, mb: 3 }}>
                 <TextField
                     fullWidth
@@ -178,7 +185,7 @@ export function GameAnalysisPage() {
                 />
             </Paper>
 
-            {/* Stats */}
+            {}
             <Stack direction="row" spacing={2} mb={3}>
                 <Paper sx={{ p: 2, flex: 1 }}>
                     <Typography variant="h6">{games.length}</Typography>
@@ -204,7 +211,7 @@ export function GameAnalysisPage() {
                 </Paper>
             </Stack>
 
-            {/* Games Table */}
+            {}
             <TableContainer component={Paper}>
                 <Table>
                     <TableHead>
@@ -214,7 +221,7 @@ export function GameAnalysisPage() {
                             <TableCell>Player 2</TableCell>
                             <TableCell>Result</TableCell>
                             <TableCell>Moves</TableCell>
-                            <TableCell>Date</TableCell>
+                            <TableCell>Finished</TableCell>
                             <TableCell align="right">Actions</TableCell>
                         </TableRow>
                     </TableHead>
@@ -251,7 +258,7 @@ export function GameAnalysisPage() {
                                     </TableCell>
                                     <TableCell>
                                         <Chip
-                                            label={game.gameResult || "In Progress"}
+                                            label={formatResult(game.gameResult)}
                                             size="small"
                                             color={getResultColor(game.gameResult) as any}
                                             variant={game.gameResult ? "filled" : "outlined"}
@@ -259,8 +266,8 @@ export function GameAnalysisPage() {
                                     </TableCell>
                                     <TableCell>{game.moveCount}</TableCell>
                                     <TableCell>
-                                        {game.startTime
-                                            ? new Date(game.startTime).toLocaleDateString()
+                                        {game.endTime
+                                            ? new Date(game.endTime).toLocaleString()
                                             : "-"}
                                     </TableCell>
                                     <TableCell align="right">

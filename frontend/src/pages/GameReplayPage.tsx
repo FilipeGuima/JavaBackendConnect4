@@ -71,37 +71,32 @@ function parseBoard(serializedBoard: string): number[][] {
 
 function Connect4Board({
     board,
+    previousBoard,
     highlightCol,
     highlightRow,
-    aiHardRecommendedCol,
     aiMlRecommendedCol,
-    showAiHard,
     showAiMl,
     actualMove
 }: {
     board: number[][];
+    previousBoard: number[][];
     highlightCol: number | null;
     highlightRow: number | null;
-    aiHardRecommendedCol: number | null;
     aiMlRecommendedCol: number | null;
-    showAiHard: boolean;
     showAiMl: boolean;
     actualMove: number | null;
 }) {
-    const findEmptyRow = (col: number): number => {
+    const findEmptyRowOnPrevious = (col: number): number => {
         for (let row = 5; row >= 0; row--) {
-            if (board[row][col] === 0) return row;
+            if (previousBoard[row][col] === 0) return row;
         }
         return -1;
     };
 
-    const aiHardAgreesWithActual = showAiHard && aiHardRecommendedCol === actualMove;
     const aiMlAgreesWithActual = showAiMl && aiMlRecommendedCol === actualMove;
 
-    const aiHardRow = showAiHard && aiHardRecommendedCol !== null && !aiHardAgreesWithActual
-        ? findEmptyRow(aiHardRecommendedCol) : -1;
     const aiMlRow = showAiMl && aiMlRecommendedCol !== null && !aiMlAgreesWithActual
-        ? findEmptyRow(aiMlRecommendedCol) : -1;
+        ? findEmptyRowOnPrevious(aiMlRecommendedCol) : -1;
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
@@ -109,29 +104,20 @@ function Connect4Board({
                 <Box key={rowIdx} sx={{ display: "flex", gap: 0.5 }}>
                     {row.map((cell, colIdx) => {
                         const isHighlighted = highlightCol === colIdx && highlightRow === rowIdx;
-                        const isAiHardSuggestion = showAiHard && aiHardRecommendedCol === colIdx && aiHardRow === rowIdx && cell === 0;
                         const isAiMlSuggestion = showAiMl && aiMlRecommendedCol === colIdx && aiMlRow === rowIdx && cell === 0;
 
                         const isActualMoveCell = isHighlighted;
-                        const aiHardAgreesHere = isActualMoveCell && aiHardAgreesWithActual;
                         const aiMlAgreesHere = isActualMoveCell && aiMlAgreesWithActual;
-                        const anyAiAgrees = aiHardAgreesHere || aiMlAgreesHere;
 
                         let borderStyle = "1px solid #bdbdbd";
                         let boxShadowStyle = cell !== 0 ? "inset 0 -3px 6px rgba(0,0,0,0.2)" : "none";
 
-                        if (isHighlighted && anyAiAgrees) {
+                        if (isHighlighted && aiMlAgreesHere) {
                             borderStyle = "4px solid #4caf50";
                             boxShadowStyle = "0 0 12px rgba(76, 175, 80, 0.8), 0 0 20px rgba(33, 150, 243, 0.5)";
                         } else if (isHighlighted) {
                             borderStyle = "4px solid #2196f3";
                             boxShadowStyle = "0 0 12px rgba(33, 150, 243, 0.8)";
-                        } else if (isAiHardSuggestion && isAiMlSuggestion) {
-                            borderStyle = "4px solid";
-                            boxShadowStyle = "0 0 8px rgba(156, 39, 176, 0.6), 0 0 8px rgba(255, 152, 0, 0.6)";
-                        } else if (isAiHardSuggestion) {
-                            borderStyle = "4px dashed #ff9800";
-                            boxShadowStyle = "0 0 8px rgba(255, 152, 0, 0.6)";
                         } else if (isAiMlSuggestion) {
                             borderStyle = "4px dashed #9c27b0";
                             boxShadowStyle = "0 0 8px rgba(156, 39, 176, 0.6)";
@@ -147,19 +133,15 @@ function Connect4Board({
                                     backgroundColor:
                                         cell === 1 ? "#f44336" :
                                         cell === 2 ? "#ffeb3b" :
-                                        isAiHardSuggestion && isAiMlSuggestion ? "linear-gradient(135deg, rgba(255,152,0,0.3), rgba(156,39,176,0.3))" :
-                                        isAiHardSuggestion ? "rgba(255, 152, 0, 0.2)" :
                                         isAiMlSuggestion ? "rgba(156, 39, 176, 0.2)" :
                                         "#e0e0e0",
                                     border: borderStyle,
-                                    borderImage: isAiHardSuggestion && isAiMlSuggestion && !isHighlighted ? "linear-gradient(135deg, #ff9800, #9c27b0) 1" : "none",
                                     boxShadow: boxShadowStyle,
                                     transition: "all 0.2s ease-in-out",
                                     position: "relative",
                                 }}
                             >
-                                {}
-                                {isHighlighted && anyAiAgrees && (
+                                {isHighlighted && aiMlAgreesHere && (
                                     <Box sx={{
                                         position: "absolute",
                                         top: "-8px",
@@ -174,20 +156,7 @@ function Connect4Board({
                                         justifyContent: "center",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.3)"
                                     }}>
-                                        {aiHardAgreesHere && aiMlAgreesHere ? "✓✓" : "✓"}
-                                    </Box>
-                                )}
-                                {}
-                                {(isAiHardSuggestion || isAiMlSuggestion) && cell === 0 && (
-                                    <Box sx={{
-                                        position: "absolute",
-                                        top: "50%",
-                                        left: "50%",
-                                        transform: "translate(-50%, -50%)",
-                                        fontSize: "16px",
-                                        opacity: 0.8
-                                    }}>
-                                        {isAiHardSuggestion && isAiMlSuggestion ? "" : isAiHardSuggestion ? "" : ""}
+                                        ✓
                                     </Box>
                                 )}
                             </Box>
@@ -195,7 +164,6 @@ function Connect4Board({
                     })}
                 </Box>
             ))}
-            {}
             <Box sx={{ display: "flex", gap: 0.5, mt: 1 }}>
                 {[0, 1, 2, 3, 4, 5, 6].map((col) => (
                     <Box
@@ -204,11 +172,9 @@ function Connect4Board({
                             width: 48,
                             textAlign: "center",
                             color: highlightCol === col ? "#2196f3" :
-                                   (showAiHard && aiHardRecommendedCol === col) ? "#ff9800" :
                                    (showAiMl && aiMlRecommendedCol === col) ? "#9c27b0" :
                                    "#757575",
                             fontWeight: highlightCol === col ||
-                                       (showAiHard && aiHardRecommendedCol === col) ||
                                        (showAiMl && aiMlRecommendedCol === col) ? "bold" : "normal",
                         }}
                     >
@@ -216,7 +182,6 @@ function Connect4Board({
                     </Box>
                 ))}
             </Box>
-            {}
             <Box sx={{ display: "flex", gap: 2, mt: 2, justifyContent: "center", flexWrap: "wrap" }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                     <Box sx={{ width: 16, height: 16, borderRadius: "50%", border: "3px solid #2196f3" }} />
@@ -226,18 +191,12 @@ function Connect4Board({
                     <Box sx={{ width: 16, height: 16, borderRadius: "50%", border: "3px solid #4caf50", position: "relative" }}>
                         <Box sx={{ position: "absolute", top: -4, right: -4, fontSize: 8, backgroundColor: "#4caf50", borderRadius: "50%", width: 10, height: 10 }} />
                     </Box>
-                    <Typography variant="caption">AI Agrees</Typography>
+                    <Typography variant="caption">ML Agrees</Typography>
                 </Box>
-                {showAiHard && (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <Box sx={{ width: 16, height: 16, borderRadius: "50%", border: "3px dashed #ff9800" }} />
-                        <Typography variant="caption"> MCTS</Typography>
-                    </Box>
-                )}
                 {showAiMl && (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <Box sx={{ width: 16, height: 16, borderRadius: "50%", border: "3px dashed #9c27b0" }} />
-                        <Typography variant="caption"> ML</Typography>
+                        <Typography variant="caption">ML Recommended</Typography>
                     </Box>
                 )}
             </Box>
@@ -252,18 +211,12 @@ function AiAnalysisPanel({ move, player1Type, player2Type }: {
 }) {
     if (!move) return null;
 
-    const isAiMlPlaying = player1Type === "AI_ML" || player2Type === "AI_ML";
-    const isAiHardPlaying = player1Type?.startsWith("AI_") && player1Type !== "AI_ML" ||
-                            player2Type?.startsWith("AI_") && player2Type !== "AI_ML";
+    const mctsTypes = ["AI_MCTS", "AI_EASY", "AI_MEDIUM", "AI_HARD"];
+    const isMctsGame = mctsTypes.includes(player1Type || "") || mctsTypes.includes(player2Type || "");
 
+    const isCurrentMoveByAi = mctsTypes.includes(move.playerType || "");
+    const showAiMl = isMctsGame && isCurrentMoveByAi && move.aiMlRecommendedMove !== null;
 
-    const showAiHard = !isAiHardPlaying && move.aiHardRecommendedMove !== null;
-    const showAiMl = !isAiMlPlaying && move.aiMlRecommendedMove !== null;
-    const hasAnyAiData = showAiHard || showAiMl;
-
-    const aiHardDisagreement = move.actualMove !== null &&
-                               move.aiHardRecommendedMove !== null &&
-                               move.actualMove !== move.aiHardRecommendedMove;
     const aiMlDisagreement = move.actualMove !== null &&
                              move.aiMlRecommendedMove !== null &&
                              move.actualMove !== move.aiMlRecommendedMove;
@@ -272,16 +225,23 @@ function AiAnalysisPanel({ move, player1Type, player2Type }: {
         <Card sx={{ height: "100%" }}>
             <CardContent>
                 <Typography variant="h6" gutterBottom>
-                    AI Comparison
+                    AI Move Analysis
                 </Typography>
 
-                {!hasAnyAiData ? (
+                {!isMctsGame ? (
                     <Typography color="text.secondary">
-                        No shadow AI analysis data for this move
+                        ML recommendations are only available for MCTS games
+                    </Typography>
+                ) : !isCurrentMoveByAi ? (
+                    <Typography color="text.secondary">
+                        This move was made by a human player
+                    </Typography>
+                ) : !showAiMl ? (
+                    <Typography color="text.secondary">
+                        No ML recommendation data for this move
                     </Typography>
                 ) : (
                     <Stack spacing={3}>
-                        {}
                         <Box>
                             <Typography variant="subtitle2" color="text.secondary">
                                 Actual Move Played
@@ -296,85 +256,49 @@ function AiAnalysisPanel({ move, player1Type, player2Type }: {
                             />
                         </Box>
 
-                        {}
-                        {showAiHard && (
-                            <Paper elevation={2} sx={{ p: 2, bgcolor: "#fff3e0" }}>
-                                <Typography variant="subtitle1" fontWeight="bold" color="primary">
-                                      MCTS Would Play
-                                </Typography>
-                                <Typography
-                                    variant="h5"
-                                    color={aiHardDisagreement ? "warning.main" : "success.main"}
-                                >
-                                    Column {move.aiHardRecommendedMove}
-                                    {aiHardDisagreement && (
-                                        <Chip
-                                            label="Different!"
-                                            color="warning"
-                                            size="small"
-                                            sx={{ ml: 1 }}
-                                        />
-                                    )}
-                                </Typography>
-                                {move.aiHardConfidence !== null && (
-                                    <Typography variant="body2" color="text.secondary">
-                                        Confidence: {(move.aiHardConfidence * 100).toFixed(1)}%
-                                    </Typography>
-                                )}
-                                {move.aiHardWinProbability !== null && (
-                                    <Tooltip title="Board evaluation score from MCTS. Positive = favorable, Negative = unfavorable. Large values indicate near-certain outcomes.">
-                                        <Typography variant="body2" color="text.secondary" sx={{ cursor: "help" }}>
-                                            Eval Score: {move.aiHardWinProbability.toFixed(0)}
-                                        </Typography>
-                                    </Tooltip>
-                                )}
-                            </Paper>
-                        )}
-
-                        {}
-                        {showAiMl && (
-                            <Paper elevation={2} sx={{ p: 2, bgcolor: "#e3f2fd" }}>
-                                <Typography variant="subtitle1" fontWeight="bold" color="secondary">
-                                     AI_ML  Would Play
-                                </Typography>
-                                <Typography
-                                    variant="h5"
-                                    color={aiMlDisagreement ? "warning.main" : "success.main"}
-                                >
-                                    Column {move.aiMlRecommendedMove}
-                                    {aiMlDisagreement && (
-                                        <Chip
-                                            label="Different!"
-                                            color="warning"
-                                            size="small"
-                                            sx={{ ml: 1 }}
-                                        />
-                                    )}
-                                </Typography>
-                                {move.aiMlConfidence !== null && (
-                                    <Typography variant="body2" color="text.secondary">
-                                        Confidence: {(move.aiMlConfidence * 100).toFixed(1)}%
-                                    </Typography>
-                                )}
-                            </Paper>
-                        )}
-
-                        {}
-                        {showAiHard && showAiMl && (
-                            <Box sx={{ textAlign: "center", mt: 1 }}>
-                                {move.aiHardRecommendedMove === move.aiMlRecommendedMove ? (
+                        <Paper elevation={2} sx={{ p: 2, bgcolor: "#e3f2fd" }}>
+                            <Typography variant="subtitle1" fontWeight="bold" color="secondary">
+                                ML Recommended Move
+                            </Typography>
+                            <Typography
+                                variant="h5"
+                                color={aiMlDisagreement ? "warning.main" : "success.main"}
+                            >
+                                Column {move.aiMlRecommendedMove}
+                                {aiMlDisagreement && (
                                     <Chip
-                                        label=" Both AIs agree!"
-                                        color="success"
-                                    />
-                                ) : (
-                                    <Chip
-                                        label=" AIs disagree"
+                                        label="Different!"
                                         color="warning"
+                                        size="small"
+                                        sx={{ ml: 1 }}
                                     />
                                 )}
-                            </Box>
-                        )}
+                            </Typography>
+                            {move.aiMlConfidence !== null && (
+                                <Typography variant="body2" color="text.secondary">
+                                    Confidence: {(move.aiMlConfidence * 100).toFixed(1)}%
+                                </Typography>
+                            )}
+                            {move.aiMlWinProbability !== null && (
+                                <Typography variant="body2" color="text.secondary">
+                                    Win Probability: {(move.aiMlWinProbability * 100).toFixed(1)}%
+                                </Typography>
+                            )}
+                        </Paper>
+
+                        <Box sx={{ textAlign: "center", mt: 1 }}>
+                            {!aiMlDisagreement ? (
+                                <Chip
+                                    label="ML agrees with played move"
+                                    color="success"
+                                />
+                            ) : (
+                                <Chip
+                                    label="ML suggested different move"
+                                    color="warning"
+                                />
+                            )}
+                        </Box>
                     </Stack>
                 )}
             </CardContent>
@@ -494,12 +418,11 @@ export function GameReplayPage() {
         }
     }
 
-    const isAiMlPlaying = replay.player1Type === "AI_ML" || replay.player2Type === "AI_ML";
-    const isAiHardPlaying = (replay.player1Type?.startsWith("AI_") && replay.player1Type !== "AI_ML") ||
-                            (replay.player2Type?.startsWith("AI_") && replay.player2Type !== "AI_ML");
+    const mctsTypesMain = ["AI_MCTS", "AI_EASY", "AI_MEDIUM", "AI_HARD"];
+    const isMctsGame = mctsTypesMain.includes(replay.player1Type || "") || mctsTypesMain.includes(replay.player2Type || "");
 
-    const showAiHard = !isAiHardPlaying && currentMove?.aiHardRecommendedMove !== null;
-    const showAiMl = !isAiMlPlaying && currentMove?.aiMlRecommendedMove !== null;
+    const isCurrentMoveByAi = mctsTypesMain.includes(currentMove?.playerType || "");
+    const showAiMl = isMctsGame && isCurrentMoveByAi && currentMove?.aiMlRecommendedMove !== null;
 
     return (
         <Box sx={{ p: 3 }}>
@@ -551,11 +474,10 @@ export function GameReplayPage() {
                         <Box sx={{ display: "flex", justifyContent: "center", my: 2 }}>
                             <Connect4Board
                                 board={board}
+                                previousBoard={previousBoard}
                                 highlightCol={currentMove?.actualMove ?? null}
                                 highlightRow={highlightRow}
-                                aiHardRecommendedCol={currentMove?.aiHardRecommendedMove ?? null}
                                 aiMlRecommendedCol={currentMove?.aiMlRecommendedMove ?? null}
-                                showAiHard={showAiHard}
                                 showAiMl={showAiMl}
                                 actualMove={currentMove?.actualMove ?? null}
                             />
